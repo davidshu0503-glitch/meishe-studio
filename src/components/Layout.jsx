@@ -130,9 +130,10 @@ export default function Layout() {
   return (
     <>
       <Header />
-      <Seo />
       <main><Outlet /></main>
       <Footer />
+      {/* 放在最後：讓搜尋用標題蓋過各頁自己的簡短標題 */}
+      <Seo />
       <PromoPopup />
     </>
   );
