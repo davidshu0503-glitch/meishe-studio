@@ -91,6 +91,7 @@ function Footer() {
               <span className="brand-en">{studio.name_en} • {studio.tagline}</span>
             </div>
             <p className="small" style={{ lineHeight: 2, maxWidth: 380 }}>{studio.slogan}</p>
+            <p className="small" style={{ lineHeight: 2, maxWidth: 380, opacity: 0.8 }}>{studio.name}照相館｜新北市預約制照相館・攝影工作室</p>
           </div>
           <div>
             <h4>聯絡資訊</h4>

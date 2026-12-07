@@ -43,7 +43,8 @@ const contact = `<h2>聯絡與預約</h2>
 <p><a href="/booking">立即線上預約拍攝 →</a></p>`;
 
 const BODIES = {
-  "/": `<h1>${esc(st.name)} ${esc(st.name_en)} • ${esc(st.tagline)}</h1>
+  "/": `<h1>${esc(st.name)} 照相館｜${esc(st.name_en)} • ${esc(st.tagline)}</h1>
+<p>即美創畫攝影照相館位於新北市，是預約制的照相館與攝影工作室。</p>
 <p>${esc(st.slogan)}</p>
 <p>${esc(st.intro)}</p>
 <h2>攝影服務</h2>${servicesList(false)}
@@ -64,7 +65,7 @@ ${servicesList(true)}`,
     .join("、")}。</p>`,
   "/offers": `<h1>優惠活動｜${esc(BRAND)}</h1>
 <p>即美創畫攝影最新檔期與優惠方案，線上預約時自動帶入優惠。</p>`,
-  "/about": `<h1>關於即美創畫攝影</h1>
+  "/about": `<h1>關於即美創畫攝影 照相館</h1>
 <p>${esc(st.intro)}</p>
 <p>${esc(st.slogan)}</p>`,
 };
