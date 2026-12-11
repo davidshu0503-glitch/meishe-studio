@@ -4,7 +4,7 @@ import { lineOaId } from "./LineBind";
 /*
  * 每一頁右下角固定的 LINE 按鈕：
  * 「LINE 詢問」→ 官方帳號（客人詢問、預約）
- * 「傳檔案」→ 店裡的 LINE（客人傳照片檔案）
+ * 「傳檔案加洗」→ 店裡的 LINE（客人傳照片檔案、加洗）
  * ID 以後台「網站內容」設定為準；後台沒填時用下面的預設值。
  */
 const FALLBACK_OA = "@222jfyho";
@@ -29,8 +29,8 @@ export default function FloatingLine() {
         <LineIcon />
         <span>LINE 詢問</span>
       </a>
-      <a className="float-line-sub" href={fileUrl} target="_blank" rel="noreferrer" title={`傳檔案請加 LINE ID ${fileId}`}>
-        傳檔案 LINE
+      <a className="float-line-sub" href={fileUrl} target="_blank" rel="noreferrer" title={`傳檔案、加洗請加 LINE ID ${fileId}`}>
+        傳檔案加洗 LINE
       </a>
     </div>
   );
