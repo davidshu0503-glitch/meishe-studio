@@ -43,8 +43,8 @@ const contact = `<h2>聯絡與預約</h2>
 <p><a href="/booking">立即線上預約拍攝 →</a></p>`;
 
 const BODIES = {
-  "/": `<h1>${esc(st.name)} 照相館｜${esc(st.name_en)} • ${esc(st.tagline)}</h1>
-<p>即美創畫攝影照相館位於新北市，是預約制的照相館與攝影工作室。</p>
+  "/": `<h1>三重照相館｜${esc(st.name)} ${esc(st.name_en)}</h1>
+<p>即美創畫攝影是新北市三重區35年老字號照相館，位於三重區集美街160號（康是美對面），提供韓式證件照、專業形象照、全家福。</p>
 <p>${esc(st.slogan)}</p>
 <p>${esc(st.intro)}</p>
 <h2>攝影服務</h2>${servicesList(false)}
