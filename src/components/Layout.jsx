@@ -92,7 +92,7 @@ function Footer() {
               <span className="brand-en">{studio.name_en} • {studio.tagline}</span>
             </div>
             <p className="small" style={{ lineHeight: 2, maxWidth: 380 }}>{studio.slogan}</p>
-            <p className="small" style={{ lineHeight: 2, maxWidth: 380, opacity: 0.8 }}>{studio.name}照相館｜新北市預約制照相館・攝影工作室</p>
+            <p className="small" style={{ lineHeight: 2, maxWidth: 380, opacity: 0.8 }}>三重照相館｜{studio.name}・三重區集美街160號・韓式證件照・形象照・全家福</p>
           </div>
           <div>
             <h4>聯絡資訊</h4>
