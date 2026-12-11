@@ -5,6 +5,7 @@ import { useSite } from "../lib/site";
 import { useAuth } from "../lib/auth";
 import { PromoBar, PromoPopup } from "./Promo";
 import { lineConsultUrl } from "./LineBind";
+import FloatingLine from "./FloatingLine";
 import Seo from "./Seo";
 
 function Header() {
@@ -135,6 +136,7 @@ export default function Layout() {
       <Footer />
       {/* 放在最後：讓搜尋用標題蓋過各頁自己的簡短標題 */}
       <Seo />
+      <FloatingLine />
       <PromoPopup />
     </>
   );
