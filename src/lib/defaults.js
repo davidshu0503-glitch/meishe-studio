@@ -11,7 +11,7 @@ export const DEFAULT_STUDIO = {
   intro:
     "即美創畫攝影是一間位於新北市的預約制攝影工作室。我們結合專業人像攝影與 AI 影像創作，從證件照、個人寫真、全家福到商業形象與藝術肖像，為每一位來訪者留下兼具真實溫度與創意想像的影像。",
   phone: "02-8972-8189",
-  address: "新北市",
+  address: "新北市三重區集美街160號（康是美對面）",
   email: "",
   hours: "預約制｜每日 10:00 – 18:00",
   line_url: "https://line.me/R/ti/p/@222jfyho",
