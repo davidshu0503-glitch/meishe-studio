@@ -653,7 +653,7 @@ html.has-promo-bar body { padding-top: var(--bar-h); }
 /* 首頁橫幅（輪播裡的活動頁） */
 .hero-slide.is-promo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1) 70%); }
 .hero-promo { position: absolute; z-index: 3; left: max(24px, 6vw); bottom: 110px; max-width: 560px; color: #fff; display: grid; gap: 12px; justify-items: start; text-align: left; }
-.hero-promo h2 { font-size: clamp(28px, 4.4vw, 52px); letter-spacing: .1em; text-shadow: 0 2px 24px rgba(0,0,0,.3); }
+.hero-promo h2 { text-wrap: balance; font-size: clamp(28px, 4.4vw, 52px); letter-spacing: .1em; text-shadow: 0 2px 24px rgba(0,0,0,.3); }
 .hero-promo p { font-size: clamp(15px, 1.6vw, 18px); letter-spacing: .16em; opacity: .92; }
 .hero.promo-on .hero-content { opacity: 0; pointer-events: none; }
 .hero-content { transition: opacity .6s; }
