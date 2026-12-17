@@ -14,6 +14,7 @@ import Booking from "./pages/Booking";
 import Gallery from "./pages/Gallery";
 import Member from "./pages/Member";
 import Offers from "./pages/Offers";
+import Landing from "./pages/Landing";
 
 const Admin = lazy(() => import("./pages/admin/Admin"));
 const DemoBanner = import.meta.env.VITE_DEMO === "1" ? lazy(() => import("./demo/DemoBanner")) : () => null;
@@ -47,6 +48,8 @@ function render() {
                   <Route path="gallery" element={<Gallery />} />
                   <Route path="member" element={<Member />} />
                   <Route path="offers" element={<Offers />} />
+                  <Route path="id-photo" element={<Landing id="id-photo" />} />
+                  <Route path="headshot" element={<Landing id="headshot" />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>
