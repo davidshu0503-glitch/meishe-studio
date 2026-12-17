@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useSite } from "../lib/site";
 import { depositLabel, priceNote, priceText, TIER_ORDER, TIERS } from "../lib/utils";
 import { PageHero, Reveal, useTitle } from "../components/ui";
+import RetouchLevels from "../components/RetouchLevels";
 import StyleShowcase from "../components/StyleShowcase";
 import { PromoLink } from "../components/Promo";
 import { calcAmount, discountLabel } from "../lib/promos";
@@ -76,6 +77,7 @@ export default function Services() {
                 <h2 className="title-md">{TIERS[t].label}</h2>
                 <p className="small muted" style={{ maxWidth: 560 }}>{TIERS[t].desc}</p>
               </div>
+              {t === "entry" && <RetouchLevels />}
               <div className="svc-grid">{list.map((s, k) => <Card key={s.id} s={s} k={k} />)}</div>
             </div>
             </Fragment>

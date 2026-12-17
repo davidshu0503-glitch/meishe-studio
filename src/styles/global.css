@@ -839,3 +839,7 @@ html.has-promo-bar body { padding-top: var(--bar-h); }
 .landing-faq summary::after { content: "+"; position: absolute; right: 4px; top: 0; font-weight: 400; font-size: 20px; color: var(--ink-3); }
 .landing-faq details[open] summary::after { content: "–"; }
 .landing-faq p { margin: 12px 0 0; color: var(--ink-2); line-height: 1.9; font-size: 15.5px; }
+
+/* 證件照修片 4 個等級（證件照方案上方） */
+.retouch-levels { display: block; max-width: 860px; margin: 32px auto; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.retouch-levels img { display: block; width: 100%; height: auto; }
