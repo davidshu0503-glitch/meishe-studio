@@ -13,7 +13,7 @@ export const DEFAULT_STUDIO = {
   phone: "02-8972-8189",
   address: "新北市三重區集美街160號（康是美對面）",
   email: "",
-  hours: "預約制｜每日 10:00 – 18:00",
+  hours: "預約制｜週一至週六 10:00 – 22:00（週日公休）",
   line_url: "https://line.me/R/ti/p/@222jfyho",
   line_oa_id: "@222jfyho",
   line_consult_id: "89728189",
