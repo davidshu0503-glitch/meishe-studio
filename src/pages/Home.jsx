@@ -12,6 +12,11 @@ import { OfferCard, PromoLink } from "../components/Promo";
 import { discountLabel } from "../lib/promos";
 
 const HERO_MS = 6000;
+// 手機版（768px 以下）改用直式圖的橫幅；後台換成別張圖時會自動用那張圖，不受影響
+const HERO_MOBILE = {
+  "/works/hero-portrait-pop.jpg": "/works/hero-portrait-pop-m.jpg",
+  "/works/hero-family-oil.jpg": "/works/hero-family-oil-m.jpg",
+};
 // 首頁區塊順序：影棚拍攝（引流）放第一，接著一拍多風格，再依 主力 → 加值
 const HOME_ORDER = [TIER_ORDER[0], "oneshot", ...TIER_ORDER.slice(1)];
 
@@ -41,7 +46,10 @@ function Hero() {
           <div key={k} className={`hero-slide ${k === i ? "on" : ""} ${h.promo ? "is-promo" : ""}`} aria-hidden={k !== i}>
             {/* 手機版用：同一張照片模糊放大當背景，補滿照片旁邊的空白（電腦版隱藏） */}
             <img className="hero-bg" src={imgUrl(h.image, "portfolio")} alt="" aria-hidden="true" loading={k === 0 ? "eager" : "lazy"} />
-            <img className="hero-img" src={imgUrl(h.image, "portfolio")} alt={h.headline || h.promo?.title || ""} loading={k === 0 ? "eager" : "lazy"} />
+            <picture>
+              {HERO_MOBILE[h.image] && <source media="(max-width: 768px)" srcSet={HERO_MOBILE[h.image]} />}
+              <img className="hero-img" src={imgUrl(h.image, "portfolio")} alt={h.headline || h.promo?.title || ""} loading={k === 0 ? "eager" : "lazy"} />
+            </picture>
           </div>
         ))}
         {s.cat && !promo && (
