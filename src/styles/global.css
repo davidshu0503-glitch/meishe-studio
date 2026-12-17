@@ -843,3 +843,11 @@ html.has-promo-bar body { padding-top: var(--bar-h); }
 /* 證件照修片 4 個等級（證件照方案上方） */
 .retouch-levels { display: block; max-width: 860px; margin: 32px auto; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .retouch-levels img { display: block; width: 100%; height: auto; }
+
+/* AI 妝髮效果（形象照方案上方）；與證件照修片圖並排，手機上下排 */
+.makeup-cap { display: grid; gap: 4px; padding: 14px 18px 16px; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.7; }
+.makeup-cap b { font-family: var(--serif); font-size: 18px; letter-spacing: .06em; }
+.makeup-price { color: var(--accent); font-weight: 600; }
+.effect-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin: 32px 0; }
+.effect-pair .retouch-levels { margin: 0; max-width: none; }
+@media (max-width: 768px) { .effect-pair { grid-template-columns: 1fr; gap: 16px; } }
