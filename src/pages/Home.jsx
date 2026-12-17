@@ -6,6 +6,7 @@ import { priceNote, priceText, TIER_ORDER, TIERS } from "../lib/utils";
 import { Reveal, useTitle } from "../components/ui";
 import Protect, { Watermark } from "../components/Protect";
 import StyleShowcase from "../components/StyleShowcase";
+import RetouchLevels from "../components/RetouchLevels";
 import ServiceTypes from "../components/ServiceTypes";
 import { OfferCard, PromoLink } from "../components/Promo";
 import { discountLabel } from "../lib/promos";
@@ -206,6 +207,7 @@ export default function Home() {
                     </div>
                   </Protect>
                 )}
+                <RetouchLevels />
                 {entryServices.length > 0 && (
                   <div className="svc-grid mt-4">
                     {entryServices.map((s, k) => (

@@ -6,6 +6,7 @@ import { priceNote, priceText } from "../lib/utils";
 import { lineOaId } from "../components/LineBind";
 import { PageHero, Reveal, useTitle } from "../components/ui";
 import Protect, { Watermark } from "../components/Protect";
+import RetouchLevels from "../components/RetouchLevels";
 import { LANDING_TEXT as LANDINGS } from "../lib/landing-text";
 
 /*
@@ -58,6 +59,7 @@ export default function Landing({ id }) {
         <section className="section-tight bg-2">
           <div className="wrap">
             <div className="sec-head"><div className="eyebrow">Price</div><h2 className="title-lg">方案與價格</h2><div className="rule" /></div>
+            {id === "id-photo" && <RetouchLevels />}
             <div className="svc-grid">
               {list.map((s, k) => (
                 <Reveal key={s.id} delay={(k % 3) * 100} className="svc">
