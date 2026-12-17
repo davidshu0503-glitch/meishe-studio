@@ -821,3 +821,21 @@ html.has-promo-bar body { padding-top: var(--bar-h); }
   .float-line-main { padding: 10px 15px; font-size: 15px; }
 }
 @media print { .float-line { display: none; } }
+
+/* ---------- 在地專頁（三重證件照／形象照） ---------- */
+.landing-works { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.landing-works .pcard { aspect-ratio: 4 / 5; overflow: hidden; position: relative; }
+.landing-works img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 620px) { .landing-works { grid-template-columns: repeat(2, 1fr); } }
+.landing-steps { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 0; margin: 0; }
+.landing-steps li { counter-increment: st; background: var(--paper); border: 1px solid var(--line); padding: 26px 20px; display: grid; gap: 8px; }
+.landing-steps li::before { content: counter(st, decimal-leading-zero); font-size: 13px; letter-spacing: .2em; color: var(--accent); }
+.landing-steps b { font-size: 17px; letter-spacing: .08em; }
+.landing-steps span { font-size: 14.5px; color: var(--ink-2); line-height: 1.8; }
+@media (max-width: 860px) { .landing-steps { grid-template-columns: repeat(2, 1fr); } }
+.landing-faq details { border-bottom: 1px solid var(--line); padding: 18px 4px; }
+.landing-faq summary { cursor: pointer; font-size: 17px; font-weight: 600; letter-spacing: .04em; list-style: none; position: relative; padding-right: 28px; }
+.landing-faq summary::-webkit-details-marker { display: none; }
+.landing-faq summary::after { content: "+"; position: absolute; right: 4px; top: 0; font-weight: 400; font-size: 20px; color: var(--ink-3); }
+.landing-faq details[open] summary::after { content: "–"; }
+.landing-faq p { margin: 12px 0 0; color: var(--ink-2); line-height: 1.9; font-size: 15.5px; }

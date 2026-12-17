@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useSite } from "../lib/site";
 import { useAuth } from "../lib/auth";
 import { errMsg, kickNotifications, supabase } from "../lib/supabase";
-import { addDays, depositDue, depositOf, fmtDate, money, normPhone, twDate, WEEKDAYS, weekday } from "../lib/utils";
+import { addDays, depositDue, depositOf, fmtDate, money, normPhone, twDate, twTime, WEEKDAYS, weekday } from "../lib/utils";
 import { Field, PageHero, useTitle } from "../components/ui";
 import { appliesTo, calcAmount, discountLabel } from "../lib/promos";
 import LineBind, { lineConsultUrl } from "../components/LineBind";
@@ -50,10 +50,17 @@ export default function Booking() {
   const [params] = useSearchParams();
   const bookable = services.filter((s) => s.bookable && s.tier !== "hidden");
 
-  const tomorrow = twDate(1);
+  // 當日預約：今天也可以約，但只開放「現在時間＋緩衝」之後的時段（緩衝分鐘數可在後台 booking.same_day_lead_minutes 設定，預設 60）
+  const today = twDate(0);
+  const leadMin = Number(cfg.same_day_lead_minutes ?? 60);
+  const sameDayOn = cfg.same_day !== false;
+  const firstDay = sameDayOn ? today : twDate(1);
   const maxDate = twDate(Number(cfg.max_days_ahead || 90));
   const [step, setStep] = useState(1);
-  const [month, setMonth] = useState(tomorrow.slice(0, 7));
+  const [month, setMonth] = useState(firstDay.slice(0, 7));
+  // 每分鐘更新一次「現在」，讓今天已經過去的時段自動關閉
+  const [nowTick, setNowTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setNowTick((n) => n + 1), 60000); return () => clearInterval(t); }, []);
   const [booked, setBooked] = useState([]);
   const [blocked, setBlocked] = useState([]);
   const [form, setForm] = useState({
@@ -109,7 +116,7 @@ export default function Booking() {
 
   const loadSlots = async () => {
     const [{ data: b }, { data: bl }] = await Promise.all([
-      supabase.rpc("get_booked_slots", { p_from: tomorrow, p_to: maxDate }),
+      supabase.rpc("get_booked_slots", { p_from: firstDay, p_to: maxDate }),
       supabase.from("blocked_dates").select("date"),
     ]);
     setBooked(b || []);
@@ -120,8 +127,11 @@ export default function Booking() {
   const slots = cfg.slots || [];
   const closed = cfg.closed_weekdays || [];
   const takenOn = (d) => new Set(booked.filter((b) => b.date === d).map((b) => b.time));
+  const earliestToday = twTime(leadMin);
+  // 今天：時間已過（含緩衝）的時段不能選
+  const tooLate = (d, t) => d === today && (twDate(0, new Date(Date.now() + leadMin * 60000)) > today || t <= earliestToday);
   const isDisabled = (d) => closed.includes(weekday(d)) || blocked.includes(d);
-  const isFull = (d) => slots.every((t) => takenOn(d).has(t));
+  const isFull = (d) => slots.every((t) => takenOn(d).has(t) || tooLate(d, t));
   const service = bookable.find((s) => s.id === form.serviceId);
   const set = (k, v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); };
 
@@ -260,7 +270,7 @@ export default function Booking() {
               {step === 2 && (
                 <>
                   <h3 className="title-md mb-2">選擇日期與時段</h3>
-                  <Calendar month={month} setMonth={setMonth} min={tomorrow} max={maxDate} selected={form.date}
+                  <Calendar month={month} setMonth={setMonth} min={firstDay} max={maxDate} selected={form.date}
                     onSelect={(d) => { set("date", d); set("time", ""); }} isDisabled={isDisabled} isFull={isFull} />
                   {form.date && (
                     <div className="mt-3">
@@ -268,9 +278,13 @@ export default function Booking() {
                       <div className="slots">
                         {slots.map((t) => {
                           const taken = takenOn(form.date).has(t);
-                          return <button key={t} className={`slot ${form.time === t ? "on" : ""}`} disabled={taken} onClick={() => set("time", t)} title={taken ? "已被預約" : ""}>{t}</button>;
+                          const late = tooLate(form.date, t);
+                          return <button key={t} className={`slot ${form.time === t ? "on" : ""}`} disabled={taken || late} onClick={() => set("time", t)} title={taken ? "已被預約" : late ? "時間已過" : ""}>{t}</button>;
                         })}
                       </div>
+                      {form.date === today && (
+                        <div className="small muted mt-2">當日預約請選擇 {leadMin >= 60 ? `${leadMin / 60} 小時` : `${leadMin} 分鐘`}後的時段；急件也可以直接來電 {studio.phone}。</div>
+                      )}
                     </div>
                   )}
                   <div className="flex between mt-3">

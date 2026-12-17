@@ -108,6 +108,8 @@ function Footer() {
             <h4>快速連結</h4>
             <div className="links">
               <Link to="/booking">線上預約</Link>
+              <Link to="/id-photo">三重證件照</Link>
+              <Link to="/headshot">三重形象照</Link>
               <Link to="/offers">優惠活動</Link>
               <Link to="/gallery">線上選片／交件</Link>
               <Link to="/member">會員中心</Link>

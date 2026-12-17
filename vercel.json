@@ -47,6 +47,22 @@
       "destination": "/about/index.html"
     },
     {
+      "source": "/id-photo",
+      "destination": "/id-photo/index.html"
+    },
+    {
+      "source": "/id-photo/",
+      "destination": "/id-photo/index.html"
+    },
+    {
+      "source": "/headshot",
+      "destination": "/headshot/index.html"
+    },
+    {
+      "source": "/headshot/",
+      "destination": "/headshot/index.html"
+    },
+    {
       "source": "/((?!api/|assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/app.html"
     }

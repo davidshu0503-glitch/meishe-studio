@@ -30,6 +30,12 @@ export function twDate(offsetDays = 0, base = new Date()) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(d);
 }
 
+/** 台灣時區現在的時間 HH:MM（加上 offsetMinutes 分鐘） */
+export function twTime(offsetMinutes = 0, base = new Date()) {
+  const d = new Date(base.getTime() + offsetMinutes * 60000);
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+}
+
 export function addDays(ymd, n) {
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + n));

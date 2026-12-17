@@ -9,6 +9,7 @@ import path from "node:path";
 import { SITE, BRAND, PAGES } from "../src/lib/seo-pages.js";
 import { DEFAULT_STUDIO, DEFAULT_SERVICES } from "../src/lib/defaults.js";
 import { WORK_CATEGORIES } from "../src/lib/works.js";
+import { LANDING_TEXT } from "../src/lib/landing-text.js";
 
 const esc = (s = "") =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -22,10 +23,29 @@ const NAV = [
   ["/booking", "線上預約"],
   ["/offers", "優惠活動"],
   ["/about", "關於我們"],
+  ["/id-photo", "三重證件照"],
+  ["/headshot", "三重形象照"],
 ];
 
 const st = DEFAULT_STUDIO;
-const services = [...DEFAULT_SERVICES].sort((a, b) => a.sort - b.sort);
+// 打包時先用內建預設值；closeBundle 會試著從資料庫抓最新的服務與價格（抓不到就沿用預設）
+let services = [...DEFAULT_SERVICES].sort((a, b) => a.sort - b.sort);
+async function loadLiveServices() {
+  const url = process.env.VITE_SUPABASE_URL || "https://ysfutoqeuicjbjxvksso.supabase.co";
+  const key = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_uG5c75iwwl_LbDlVwthu_Q_P3KZBG3-";
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(`${url}/rest/v1/services?select=*&active=eq.true&order=sort`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const rows = await r.json();
+    if (Array.isArray(rows) && rows.length) services = rows;
+    console.log(`[prerender] 已讀取資料庫服務 ${rows.length} 項`);
+  } catch (e) {
+    console.warn(`[prerender] 讀不到資料庫服務，使用內建預設（${e.message}）`);
+  }
+}
 
 function servicesList(full) {
   return `<ul>${services
@@ -42,7 +62,21 @@ const contact = `<h2>聯絡與預約</h2>
 <p>${esc(st.name)} ${esc(st.name_en)}｜${esc(st.address)}｜電話 <a href="tel:+886289728189">${esc(st.phone)}</a>｜${esc(st.hours)}</p>
 <p><a href="/booking">立即線上預約拍攝 →</a></p>`;
 
-const BODIES = {
+const landingBody = (id) => {
+  const t = LANDING_TEXT[id];
+  const svcs = t.serviceIds.map((sid) => services.find((s) => s.id === sid)).filter(Boolean);
+  return `<h1>${esc(t.title)}</h1>
+<p>${esc(t.sub)}</p>
+<h2>${esc(t.h2)}</h2>
+${t.intro.map((p) => `<p>${esc(p)}</p>`).join("\n")}
+${svcs.length ? `<h2>方案與價格</h2><ul>${svcs.map((s) => `<li><strong>${esc(s.name)}</strong> ${price(s)}</li>`).join("")}</ul>` : ""}
+<h2>拍攝流程</h2><ol>${t.steps.map(([a, b]) => `<li><strong>${esc(a)}</strong>：${esc(b)}</li>`).join("")}</ol>
+<h2>常見問題</h2>${t.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("\n")}`;
+};
+
+const bodies = () => ({
+  "/id-photo": landingBody("id-photo"),
+  "/headshot": landingBody("headshot"),
   "/": `<h1>三重照相館｜${esc(st.name)} ${esc(st.name_en)}</h1>
 <p>即美創畫攝影是新北市三重區35年老字號照相館，位於三重區集美街160號（康是美對面），提供韓式證件照、專業形象照、全家福。</p>
 <p>${esc(st.slogan)}</p>
@@ -68,14 +102,16 @@ ${servicesList(true)}`,
   "/about": `<h1>關於即美創畫攝影 照相館</h1>
 <p>${esc(st.intro)}</p>
 <p>${esc(st.slogan)}</p>`,
-};
+});
+
+let BODIES = {};
 
 function renderBody(route) {
   const nav = `<nav>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join("｜")}</nav>`;
   return `<div style="max-width:880px;margin:0 auto;padding:48px 20px;font-family:'Noto Sans TC',sans-serif;line-height:1.8;color:#161513">
 ${nav}
 ${BODIES[route]}
-${route === "/" || route === "/about" || route === "/booking" ? contact : `<p><a href="/booking">線上預約拍攝 →</a>｜電話 ${esc(st.phone)}</p>`}
+${["/", "/about", "/booking", "/id-photo", "/headshot"].includes(route) ? contact : `<p><a href="/booking">線上預約拍攝 →</a>｜電話 ${esc(st.phone)}</p>`}
 </div>`;
 }
 
@@ -109,6 +145,8 @@ function sitemap() {
     "/booking": ["monthly", "0.8"],
     "/offers": ["weekly", "0.7"],
     "/about": ["monthly", "0.6"],
+    "/id-photo": ["weekly", "0.9"],
+    "/headshot": ["weekly", "0.9"],
   };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -133,8 +171,10 @@ export default function prerender() {
       // 示範版（VITE_DEMO=1）不需要
       enabled = process.env.VITE_DEMO !== "1";
     },
-    closeBundle() {
+    async closeBundle() {
       if (!enabled) return;
+      await loadLiveServices();
+      BODIES = bodies();
       const indexPath = path.join(outDir, "index.html");
       if (!fs.existsSync(indexPath)) return;
       const template = fs.readFileSync(indexPath, "utf8");
