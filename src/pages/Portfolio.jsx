@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useSite } from "../lib/site";
 import { imgUrl } from "../lib/supabase";
 import { TIER_ORDER, TIERS } from "../lib/utils";
@@ -10,6 +10,8 @@ import Lightbox from "../components/Lightbox";
 import StyleShowcase, { setFrames } from "../components/StyleShowcase";
 
 const PAGE_SIZE = 12;
+// 分類有專屬介紹頁時，在分類說明下方加「看方案與價格／預約」
+const CAT_PAGES = { id_photo: "/id-photo", portrait: "/headshot" };
 
 /** 一拍多風格作品卡：封面是原片，角落標示風格數 */
 function SetCard({ set, watermark, onOpen }) {
@@ -110,6 +112,12 @@ export default function Portfolio() {
                 ))}
               </div>
               {catRow?.description && <p className="tier-intro" style={{ marginTop: -24 }}>{catRow.description}</p>}
+              {CAT_PAGES[cat] && (
+                <div className="flex flex-wrap" style={{ justifyContent: "center", margin: "-8px 0 32px" }}>
+                  <Link to={CAT_PAGES[cat]} className="btn btn-ghost btn-sm">看方案與價格</Link>
+                  <Link to="/booking" className="btn btn-sm">線上預約</Link>
+                </div>
+              )}
               <Protect>
                 {shown.length === 0 ? (
                   <div className="empty">此分類目前還沒有作品</div>

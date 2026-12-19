@@ -12,8 +12,8 @@ import Protect, { Watermark } from "./Protect";
  *   to    點卡片後前往的頁面
  */
 export const SERVICE_TYPES = [
-  { name: "證件照", image: "/works/portrait-03.jpg", to: "/booking?service=id_photo" },
-  { name: "形象照", image: "/works/portrait-05.jpg", to: "/booking?service=business" },
+  { name: "證件照", image: "/works/portrait-03.jpg", to: "/id-photo" },
+  { name: "形象照", image: "/works/portrait-05.jpg", to: "/headshot" },
   { name: "全家福", image: "/works/family-01.jpg", to: "/booking?service=family" },
   { name: "孕婦寫真", image: "/works/maternity-02.jpg", to: "/portfolio?cat=maternity" },
   { name: "黑白人像", image: "/works/bw-02.jpg", to: "/portfolio?cat=bw_studio" },
