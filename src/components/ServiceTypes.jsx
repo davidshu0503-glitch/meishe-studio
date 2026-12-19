@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSite } from "../lib/site";
 import { imgUrl } from "../lib/supabase";
@@ -9,19 +10,67 @@ import Protect, { Watermark } from "./Protect";
  * 要換照片、名稱或連結，直接改下面這份清單即可。
  *   name  卡片下方的服務名稱
  *   image 照片（放在 public/works/ 的檔案，或完整網址）
- *   to    點卡片後前往的頁面
+ *   to    點卡片後前往的頁面（找不到對應作品分類時才用）
+ *   cat   對應的作品集分類：先比對分類代號（slug），再比對分類名稱裡的關鍵字。
+ *         找到分類後，卡片會在該分類作品間自動淡入淡出換圖，點擊進入作品集該分類。
+ *         後台「作品」新增或下架照片，這裡會自動跟著變。
  */
 export const SERVICE_TYPES = [
-  { name: "證件照", image: "/works/portrait-03.jpg", to: "/id-photo" },
-  { name: "形象照", image: "/works/portrait-05.jpg", to: "/headshot" },
-  { name: "全家福", image: "/works/family-01.jpg", to: "/booking?service=family" },
-  { name: "孕婦寫真", image: "/works/maternity-02.jpg", to: "/portfolio?cat=maternity" },
-  { name: "黑白人像", image: "/works/bw-02.jpg", to: "/portfolio?cat=bw_studio" },
+  { name: "證件照", image: "/works/portrait-03.jpg", to: "/id-photo", cat: { slugs: ["id_photo", "korean_id", "id"], words: ["證件"] } },
+  { name: "形象照", image: "/works/portrait-05.jpg", to: "/headshot", cat: { slugs: ["portrait", "headshot"], words: ["形象"] } },
+  { name: "全家福", image: "/works/family-01.jpg", to: "/booking?service=family", cat: { slugs: ["family"], words: ["全家福", "親子"] } },
+  { name: "孕婦寫真", image: "/works/maternity-02.jpg", to: "/portfolio?cat=maternity", cat: { slugs: ["maternity"], words: ["孕"] } },
+  { name: "黑白人像", image: "/works/bw-02.jpg", to: "/portfolio?cat=bw_studio", cat: { slugs: ["bw_studio"], words: ["黑白"] } },
   { name: "AI 藝術肖像", image: "/works/gold-01.jpg", to: "/portfolio?tier=oneshot" },
 ];
 
+const ROTATE_MS = 6000; // 每張卡片換圖間隔
+const MAX_IMAGES = 6; // 每張卡片最多輪播幾張
+
+/** 依 cat 設定找出對應的作品分類代號 */
+function findCat(categories, cat) {
+  if (!cat) return null;
+  const hit = cat.slugs.map((s) => categories.find((c) => c.slug === s)).find(Boolean)
+    || categories.find((c) => cat.words.some((w) => (c.name || "").includes(w)));
+  return hit?.slug || null;
+}
+
+/** 單張服務卡：在多張照片間淡入淡出 */
+function ServiceCard({ s, images, to, index, watermark }) {
+  const [cur, setCur] = useState(0);
+  useEffect(() => {
+    setCur(0);
+    if (images.length < 2) return;
+    let iv;
+    const start = setTimeout(() => {
+      setCur((c) => (c + 1) % images.length);
+      iv = setInterval(() => setCur((c) => (c + 1) % images.length), ROTATE_MS);
+    }, 2500 + index * 900); // 各卡片錯開，不會同時跳
+    return () => { clearTimeout(start); clearInterval(iv); };
+  }, [images.length, index]);
+
+  return (
+    <Link to={to} className="svc-type">
+      <div className="svc-type-img protect-target">
+        {images.map((src, i) => (
+          <img key={src + i} src={imgUrl(src, "portfolio")} alt={i === 0 ? s.name : ""} className={i === cur ? "on" : ""}
+            loading={i === 0 ? "lazy" : "eager"} decoding="async" draggable={false} />
+        ))}
+        {watermark && <Watermark text={watermark} />}
+      </div>
+      <h3 className="svc-type-name">{s.name}</h3>
+    </Link>
+  );
+}
+
 export default function ServiceTypes() {
-  const { studio } = useSite();
+  const { studio, categories = [], portfolio = [] } = useSite();
+  const cards = useMemo(() => SERVICE_TYPES.map((s) => {
+    const slug = findCat(categories, s.cat);
+    const pics = slug ? portfolio.filter((p) => p.category === slug && p.images?.[0]).map((p) => p.images[0]) : [];
+    const images = [...new Set([s.image, ...pics])].slice(0, MAX_IMAGES);
+    return { s, images, to: slug ? `/portfolio?cat=${encodeURIComponent(slug)}` : s.to };
+  }), [categories, portfolio]);
   return (
     <section className="svc-types" id="service-types" aria-labelledby="svc-types-title">
       <div className="wrap">
@@ -32,15 +81,9 @@ export default function ServiceTypes() {
         </Reveal>
         <Protect>
           <ul className="svc-types-grid">
-            {SERVICE_TYPES.map((s, k) => (
+            {cards.map(({ s, images, to }, k) => (
               <Reveal as="li" key={s.name} delay={k * 80}>
-                <Link to={s.to} className="svc-type">
-                  <div className="svc-type-img protect-target">
-                    <img src={imgUrl(s.image, "portfolio")} alt={s.name} loading="lazy" decoding="async" draggable={false} />
-                    {studio.watermark && <Watermark text={studio.watermark} />}
-                  </div>
-                  <h3 className="svc-type-name">{s.name}</h3>
-                </Link>
+                <ServiceCard s={s} images={images} to={to} index={k} watermark={studio.watermark} />
               </Reveal>
             ))}
           </ul>
