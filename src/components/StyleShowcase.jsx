@@ -40,7 +40,7 @@ export default function StyleShowcase({ sets, watermark, compact = false }) {
         <div className="oneshot-sets" role="tablist" aria-label="作品組">
           {list.map((s, k) => (
             <button key={s.id || k} role="tab" aria-selected={k === si} className={k === si ? "on" : ""} onClick={() => { setSi(k); setAuto(true); }}>
-              {s.title}
+              作品 {k + 1}
             </button>
           ))}
         </div>
