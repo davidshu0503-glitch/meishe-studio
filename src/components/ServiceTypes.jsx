@@ -4,6 +4,7 @@ import { useSite } from "../lib/site";
 import { imgUrl } from "../lib/supabase";
 import { Reveal } from "./ui";
 import Protect, { Watermark } from "./Protect";
+import { setFrames } from "./StyleShowcase";
 
 /**
  * 首頁「攝影服務類型」區塊：一排 6 張方形圓角照片卡片，下方是服務名稱。
@@ -12,6 +13,7 @@ import Protect, { Watermark } from "./Protect";
  *   image 照片（放在 public/works/ 的檔案，或完整網址）
  *   to    點卡片後前往的頁面（找不到對應作品分類時才用）
  *   hideDefault  true＝不顯示 image 這張預設圖，只輪播作品集裡的照片（作品集沒照片時才用它）
+ *   ai    true＝在 AI 藝術作品間輪播（一拍多風格的風格圖；沒有時改用典藏藝術肖像／風格加購分類的作品）
  *   cat   對應的作品集分類：先比對分類代號（slug），再比對分類名稱裡的關鍵字。
  *         找到分類後，卡片會在該分類作品間自動淡入淡出換圖，點擊進入作品集該分類。
  *         後台「作品」新增或下架照片，這裡會自動跟著變。
@@ -22,7 +24,7 @@ export const SERVICE_TYPES = [
   { name: "全家福", image: "/works/family-01.jpg", to: "/booking?service=family", cat: { slugs: ["family"], words: ["全家福", "親子"] } },
   { name: "孕婦寫真", image: "/works/maternity-02.jpg", to: "/portfolio?cat=maternity", cat: { slugs: ["maternity"], words: ["孕"] } },
   { name: "黑白人像", image: "/works/bw-02.jpg", to: "/portfolio?cat=bw_studio", cat: { slugs: ["bw_studio"], words: ["黑白"] } },
-  { name: "AI 藝術肖像", image: "/works/gold-01.jpg", to: "/portfolio?tier=oneshot" },
+  { name: "AI 藝術肖像", image: "/works/gold-01.jpg", to: "/portfolio?tier=oneshot", ai: true },
 ];
 
 const ROTATE_MS = 6000; // 每張卡片換圖間隔
@@ -65,15 +67,23 @@ function ServiceCard({ s, images, to, index, watermark }) {
 }
 
 export default function ServiceTypes() {
-  const { studio, categories = [], portfolio = [] } = useSite();
+  const { studio, categories = [], portfolio = [], styleSets = [] } = useSite();
   const cards = useMemo(() => SERVICE_TYPES.map((s) => {
     const slug = findCat(categories, s.cat);
-    const pics = slug ? portfolio.filter((p) => p.category === slug && p.images?.[0]).map((p) => p.images[0]) : [];
+    let pics = slug ? portfolio.filter((p) => p.category === slug && p.images?.[0]).map((p) => p.images[0]) : [];
+    if (s.ai) {
+      // 一拍多風格：每組取第一張風格圖，各組輪流
+      pics = styleSets.map((set) => setFrames(set).find((f) => !f.original)?.image).filter(Boolean);
+      if (pics.length < 2) {
+        const artCats = new Set(categories.filter((c) => c.tier === "main" || c.tier === "addon").map((c) => c.slug));
+        pics = [...pics, ...portfolio.filter((p) => artCats.has(p.category) && p.images?.[0]).map((p) => p.images[0])];
+      }
+    }
     const hidden = s.hideDefault ? pics.filter((x) => x !== s.image) : pics;
     const base = s.hideDefault ? hidden : [s.image, ...hidden];
     const images = [...new Set(base.length ? base : [s.image])].slice(0, MAX_IMAGES);
     return { s, images, to: slug ? `/portfolio?cat=${encodeURIComponent(slug)}` : s.to };
-  }), [categories, portfolio]);
+  }), [categories, portfolio, styleSets]);
   return (
     <section className="svc-types" id="service-types" aria-labelledby="svc-types-title">
       <div className="wrap">
