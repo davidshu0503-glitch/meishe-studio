@@ -770,8 +770,9 @@ html.has-promo-bar body { padding-top: var(--bar-h); }
 .svc-types-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .svc-type { display: block; text-decoration: none; color: var(--ink); }
 .svc-type-img { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #f2efe9; }
-.svc-type-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
-.svc-type:hover .svc-type-img img { transform: scale(1.05); }
+.svc-type-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 1.6s ease, transform .6s ease; }
+.svc-type-img img:not(.on) { opacity: 0; }
+.svc-type:hover .svc-type-img img.on { transform: scale(1.05); }
 .svc-type-name { text-align: center; font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: 0.12em; margin-top: 14px; color: var(--ink); }
 .svc-type:hover .svc-type-name { color: var(--svc-brown); }
 @media (max-width: 960px) { .svc-types-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; row-gap: 24px; } }

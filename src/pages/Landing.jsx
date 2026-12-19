@@ -88,7 +88,7 @@ export default function Landing({ id }) {
               <div className="landing-works">
                 {works.map((w) => (
                   <div className="pcard protect-target" key={w.id}>
-                    <img src={imgUrl(w.images[0], "portfolio")} alt={`三重${id === "id-photo" ? "證件照" : "形象照"}作品・${w.title}`} loading="lazy" />
+                    <img className="on" src={imgUrl(w.images[0], "portfolio")} alt={`三重${id === "id-photo" ? "證件照" : "形象照"}作品・${w.title}`} loading="lazy" />
                     {studio.watermark && <Watermark text={studio.watermark} />}
                   </div>
                 ))}
