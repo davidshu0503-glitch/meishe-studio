@@ -35,7 +35,7 @@ export default function Landing({ id }) {
   useTitle(page.title);
   const { services, portfolio, studio } = useSite();
   const list = page.serviceIds.map((sid) => services.find((s) => s.id === sid)).filter(Boolean);
-  const works = portfolio.filter((p) => p.category === "portrait" && p.images?.[0]).slice(0, 6);
+  const works = portfolio.filter((p) => p.category === (id === "id-photo" ? "id_photo" : "portrait") && p.images?.[0]).slice(0, 6);
   const oa = lineOaId(studio) || "@222jfyho";
   const oaUrl = `https://line.me/R/ti/p/@${encodeURIComponent(oa.replace(/^@/, ""))}`;
   const tel = (studio.phone || "").replace(/[^\d+]/g, "");

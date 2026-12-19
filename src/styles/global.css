@@ -851,3 +851,6 @@ html.has-promo-bar body { padding-top: var(--bar-h); }
 .effect-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin: 32px 0; }
 .effect-pair .retouch-levels { margin: 0; max-width: none; }
 @media (max-width: 768px) { .effect-pair { grid-template-columns: 1fr; gap: 16px; } }
+
+/* 作品卡片：滑過（手機直接顯示）時，標題下方加一行作品說明 */
+.pcard .cap-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; font-size: 13px; letter-spacing: .04em; line-height: 1.6; opacity: .9; }
