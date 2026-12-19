@@ -23,7 +23,7 @@ function SetCard({ set, watermark, onOpen }) {
       </div>
       {watermark && <Watermark text={watermark} />}
       <span className="set-count">1 → {frames.filter((f) => !f.original).length} 種風格</span>
-      <div className="cap" style={{ opacity: 1 }}><small>一拍多風格</small>{set.title}</div>
+      <div className="cap" style={{ opacity: 1 }}><small>一拍多風格</small></div>
     </div>
   );
 }
@@ -97,7 +97,6 @@ export default function Portfolio() {
                   <button className="lb-close" onClick={() => setOpenSet(null)} aria-label="關閉">×</button>
                   <div className="set-lightbox-inner" onClick={(e) => e.stopPropagation()}>
                     <StyleShowcase sets={[openSet]} watermark={studio.watermark} compact />
-                    <h3 className="set-lightbox-title">{openSet.title}</h3>
                   </div>
                 </div>
               )}
@@ -131,7 +130,7 @@ export default function Portfolio() {
                 )}
                 {lb && (
                   <Lightbox images={lb.item.images.map((x) => imgUrl(x, "portfolio"))} index={lb.index}
-                    caption={[lb.item.title, lb.item.description].filter(Boolean).join("　")} watermark={studio.watermark} onClose={() => setLb(null)} />
+                    caption={lb.item.description || ""} watermark={studio.watermark} onClose={() => setLb(null)} />
                 )}
               </Protect>
               {pages > 1 && (

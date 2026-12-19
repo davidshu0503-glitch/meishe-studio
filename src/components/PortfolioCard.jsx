@@ -26,7 +26,6 @@ export default function PortfolioCard({ item, index = 0, catName, watermark, onO
       {watermark && <Watermark text={watermark} />}
       <div className="cap">
         {catName && <small>{catName}</small>}
-        {item.title}
         {item.description && <span className="cap-desc">{item.description}</span>}
       </div>
     </div>
